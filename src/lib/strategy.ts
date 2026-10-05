@@ -286,12 +286,18 @@ export function computeMetrics(trades: Trade[], startCapital: number): TradeMetr
   };
 }
 
+/** Zeroed metrics: used when data is missing or failed, never a simulated fallback. */
+export function emptyBacktestResult(startCapital = 10000): BacktestResult {
+  return { trades: [], totalTrades: 0, startCapital, endCapital: startCapital, totalPnl: 0, totalPnlPct: 0, buyHoldPct: 0, winRate: 0, maxDrawdownPct: 0, equity: [], openPosition: false } as unknown as BacktestResult;
+}
+
+const isVerifiedCandle = (c: Candle) =>
+  c != null && Number.isFinite(c.time) && [c.open, c.high, c.low, c.close].every((v) => Number.isFinite(v) && v > 0);
+
 export function runBacktest(candles: Candle[], s: Strategy, startCapital = 10000, tradeFrom?: number, opts: BacktestOptions = {}): BacktestResult {
   const riskPct = opts.riskPct && opts.riskPct > 0 ? opts.riskPct : null;
   // Only a verified, non-empty candle array is ever executed; otherwise return a zero result.
-  if (!Array.isArray(candles) || candles.length === 0) {
-    return { trades: [], totalTrades: 0, startCapital, endCapital: startCapital, totalPnl: 0, totalPnlPct: 0, buyHoldPct: 0, winRate: 0, maxDrawdownPct: 0, equity: [], openPosition: false } as unknown as BacktestResult;
-  }
+  if (!Array.isArray(candles) || candles.length === 0 || !candles.every(isVerifiedCandle)) return emptyBacktestResult(startCapital);
   const d = colsOf(candles);
   const closes = d.c;
   const cache = new Map<string, (number | null)[]>();
