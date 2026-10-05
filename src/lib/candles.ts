@@ -35,7 +35,6 @@ export function getDateRange(period: Period, interval: Interval, now = Date.now(
 
 // Public market data (Yahoo Finance chart API); runs server-side.
 export async function getCandles(...args: Parameters<typeof fetchCandlesRaw>): Promise<Candle[]> {
-  const mt = args[6] ?? detectMarketType(args[0]);
   // Catch-all: every provider failure (422/429/404/network/parse) becomes a uniform MarketDataError.
   try {
     const out = await fetchCandlesRaw(...args);
@@ -46,7 +45,7 @@ export async function getCandles(...args: Parameters<typeof fetchCandlesRaw>): P
       throw new MarketDataError(e.status === 429 ? `${marketErrorMessage(args[0])} (429 Rate Limit)` : marketErrorMessage(args[0]), e.status, args[0]);
     }
     throw new MarketDataError(marketErrorMessage(args[0]), 502, args[0]);
-  } finally { void mt; }
+  }
 }
 
 async function fetchCandlesRaw(symbol: string, interval: Interval, range?: string, period?: Period, startDate?: number, endDate?: number, marketType?: MarketType): Promise<Candle[]> {
