@@ -1,0 +1,11 @@
+# Roadmap
+- [x] Lovable Cloud; email+password and Google sign-in
+- [x] Public landing page at /; News/Strategy/Chart behind login
+- [x] Strategies, settings, trade logs saved per user
+- [x] Encrypted per-user Delta keys (Real + Demo)
+- [x] 24/7 server bot engine (every minute)
+- [x] Delta setup panel: live IP + copy, saved keys, Real/Demo toggle, lot sizing
+- [x] Fixed gateway IP (31.59.20.176) via SOCKS5 proxy secret
+- [x] AI Strategy Assistant chat replaces fixed questions; compiles to extended rule schema (trendlines, swing-low SL, volume, body %)
+- [x] Preserve manually selected candle intervals for large backtest ranges, with market-data limit feedback
+- [x] Draw price-accurate long/short entry dots and stop/target exit arrows on executed candles

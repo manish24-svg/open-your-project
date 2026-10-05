@@ -1,0 +1,9 @@
+[
+  {"capability": "application code (TanStack Start trading platform)", "source": "open-door-main.zip", "outcome": "copied into project, deps installed, build OK", "status": "verified", "next_action": null},
+  {"capability": "database schema (strategies, user_settings, trade_logs, delta_credentials, app_config)", "source": "drizzle/migrations", "outcome": "applied to Lovable Cloud with RLS + grants", "status": "verified", "next_action": null},
+  {"capability": "auth (email/password + Google)", "source": "src/routes/auth.tsx", "outcome": "email auth and Google provider enabled in Lovable Cloud", "status": "verified", "next_action": null},
+  {"capability": "24/7 bot engine schedule", "source": "src/routes/api/public/worker/tick.ts", "outcome": "pg_cron every minute -> worker tick with worker_secret header", "status": "verified", "next_action": null},
+  {"capability": "Delta key encryption", "source": "src/lib/delta.server.ts", "outcome": "DELTA_ENC_KEY generated and stored as secret", "status": "verified", "next_action": null},
+  {"capability": "fixed-IP proxy for Delta (DELTA_PROXY_URL / DELTA_TESTNET_PROXY_URL)", "source": "src/lib/delta.server.ts", "outcome": "code preserved; secret values not in export", "status": "pending", "next_action": "user provides proxy URL via secure secret form if they use a fixed-IP gateway"},
+  {"capability": "existing users and records", "source": "not included in export", "outcome": "no record export attached", "status": "pending", "next_action": "request CSV/JSON exports of tables and users, or user skips"}
+]
