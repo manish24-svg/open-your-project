@@ -14,7 +14,153 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      app_config: {
+        Row: {
+          key: string
+          value: string
+        }
+        Insert: {
+          key: string
+          value: string
+        }
+        Update: {
+          key?: string
+          value?: string
+        }
+        Relationships: []
+      }
+      delta_credentials: {
+        Row: {
+          api_key_enc: string
+          api_secret_enc: string
+          env: string
+          key_hint: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          api_key_enc: string
+          api_secret_enc: string
+          env: string
+          key_hint?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          api_key_enc?: string
+          api_secret_enc?: string
+          env?: string
+          key_hint?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      strategies: {
+        Row: {
+          data: Json
+          id: string
+          last_candle: number | null
+          last_error: string | null
+          last_run_at: string | null
+          position_entry: number | null
+          position_size: number
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          data: Json
+          id: string
+          last_candle?: number | null
+          last_error?: string | null
+          last_run_at?: string | null
+          position_entry?: number | null
+          position_size?: number
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          data?: Json
+          id?: string
+          last_candle?: number | null
+          last_error?: string | null
+          last_run_at?: string | null
+          position_entry?: number | null
+          position_size?: number
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      trade_logs: {
+        Row: {
+          created_at: string
+          env: string | null
+          id: string
+          message: string | null
+          mode: string
+          price: number | null
+          side: string
+          size: number | null
+          status: string
+          strategy_id: string | null
+          strategy_name: string | null
+          symbol: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          env?: string | null
+          id?: string
+          message?: string | null
+          mode: string
+          price?: number | null
+          side: string
+          size?: number | null
+          status: string
+          strategy_id?: string | null
+          strategy_name?: string | null
+          symbol?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          env?: string | null
+          id?: string
+          message?: string | null
+          mode?: string
+          price?: number | null
+          side?: string
+          size?: number | null
+          status?: string
+          strategy_id?: string | null
+          strategy_name?: string | null
+          symbol?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_settings: {
+        Row: {
+          data: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          data?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          data?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
