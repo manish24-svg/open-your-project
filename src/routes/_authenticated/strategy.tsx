@@ -29,7 +29,8 @@ import { ShieldAlert, CheckCircle2, Copy, Check, PlugZap } from "lucide-react";
 
 // Fixed gateway IP all Delta orders leave from — users whitelist this once in Delta.
 const GATEWAY_IP = "31.59.20.176";
-import { describeCondition, runBacktest, type BacktestResult, type Candle, type Strategy } from "@/lib/strategy";
+import { describeCondition, emptyBacktestResult, runBacktest, type BacktestResult, type Candle, type Strategy } from "@/lib/strategy";
+import { marketErrorMessage } from "@/lib/market";
 import { weeklyGrowth, type SavedStrategy, type Settings, type StrategyStatus } from "@/lib/store";
 
 export const Route = createFileRoute("/_authenticated/strategy")({
@@ -195,10 +196,12 @@ function StrategyPage() {
   useEffect(() => { setResult(null); }, [tf, period, ran]);
   const riskPct = settings.riskPct ?? 1;
   useEffect(() => {
+    // Failed load: wipe old metrics to zero (0 trades, 0% P/L) instead of keeping stale numbers.
+    if (q.isError) { setResult(strategy ? emptyBacktestResult(10000) : null); return; }
     if (!strategy || !candles.length || q.isPlaceholderData) { setResult(null); return; }
     const { startDate } = getDateRange(period, tf);
     setResult(runBacktest(candles, strategy, 10000, startDate || undefined, { riskPct }));
-  }, [strategy, candles, riskPct, q.isPlaceholderData, period, tf]);
+  }, [strategy, candles, riskPct, q.isPlaceholderData, q.isError, period, tf]);
   const intraday = tf !== "1d";
 
   // Alerts on new paper signals

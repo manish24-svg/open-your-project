@@ -1,5 +1,5 @@
 import type { Candle } from "./strategy";
-import { detectMarketType, maxLookbackDays, normalizeSymbol, MarketDataError, type MarketType } from "./market";
+import { detectMarketType, maxLookbackDays, normalizeSymbol, MarketDataError, marketErrorMessage, type MarketType } from "./market";
 
 export type Interval = "1m" | "5m" | "15m" | "30m" | "1h" | "4h" | "1d" | "1wk";
 export type Period = "7d" | "30d" | "3mo" | "6mo" | "1y" | "2y" | "all";
@@ -34,7 +34,21 @@ export function getDateRange(period: Period, interval: Interval, now = Date.now(
 }
 
 // Public market data (Yahoo Finance chart API); runs server-side.
-export async function getCandles(symbol: string, interval: Interval, range?: string, period?: Period, startDate?: number, endDate?: number, marketType?: MarketType): Promise<Candle[]> {
+export async function getCandles(...args: Parameters<typeof fetchCandlesRaw>): Promise<Candle[]> {
+  // Catch-all: every provider failure (422/429/404/network/parse) becomes a uniform MarketDataError.
+  try {
+    const out = await fetchCandlesRaw(...args);
+    if (!Array.isArray(out) || out.length === 0) throw new MarketDataError(marketErrorMessage(args[0]), 404, args[0]);
+    return out;
+  } catch (e) {
+    if (e instanceof MarketDataError) {
+      throw new MarketDataError(e.status === 429 ? `${marketErrorMessage(args[0])} (429 Rate Limit)` : marketErrorMessage(args[0]), e.status, args[0]);
+    }
+    throw new MarketDataError(marketErrorMessage(args[0]), 502, args[0]);
+  }
+}
+
+async function fetchCandlesRaw(symbol: string, interval: Interval, range?: string, period?: Period, startDate?: number, endDate?: number, marketType?: MarketType): Promise<Candle[]> {
   const mt = marketType ?? detectMarketType(symbol);
   const ticker = normalizeSymbol(symbol, mt, "yahoo");
   // The user's chosen interval is always honored; the period only sets the time window.
